@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu | TARARIN Café</title>
+<meta name="description" content="TARARIN Caféのメニュー一覧。ふわふわスフレパンケーキ、フレンチトースト、ワッフル、こだわりのコーヒーなど。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400&family=Noto+Sans+JP:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terra: #C17A5A; --terra-dk: #9E6B4A; --terra-lt: #F0DDD3;
+    --mocha: #2A2420; --cream: #F5EDE6; --sand: #E8D5C4;
+    --muted: #7A6055; --sage: #4A7C6F; --gold: #D4A853;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans JP', sans-serif; font-weight: 300; color: var(--mocha); background: var(--cream); overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(242,232,221,1); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sand); transition: padding 0.3s; }
+  nav.scrolled { padding: 14px 40px; }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .nav-logo-img {
+    height: 66px;
+    width: auto;
+    display: block;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a { font-size: 0.82rem; font-weight: 400; letter-spacing: 0.12em; color: var(--mocha); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--terra); }
+  .nav-reserve { background: var(--terra) !important; color: white !important; padding: 10px 22px !important; border-radius: 30px; font-size: 0.78rem !important; }
+  .nav-reserve:hover { background: var(--terra-dk) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 1.5px; background: var(--mocha); }
+
+  /* PAGE HERO */
+  .page-hero { min-height: 52vh; display: flex; align-items: flex-end; position: relative; overflow: hidden; background: var(--mocha); padding-bottom: 72px; }
+  .page-hero-bg { position: absolute; inset: 0; background: url('img/hero_bg.jpg') center/cover no-repeat; opacity: 0.22; }
+  .page-hero-deco { position: absolute; width: 360px; height: 360px; border-radius: 50%; background: var(--terra); opacity: 0.12; top: -80px; left: -60px; }
+  .page-hero-content { position: relative; max-width: 1100px; margin: 0 auto; padding: 0 24px; width: 100%; }
+  .page-hero-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.9rem; color: var(--terra-lt); letter-spacing: 0.22em; margin-bottom: 16px; opacity: 0; animation: fadeUp 0.8s 0.3s forwards; }
+  .page-hero-title { font-family: 'Noto Serif JP', serif; font-weight: 300; font-size: clamp(2.2rem, 5vw, 3.8rem); color: white; line-height: 1.3; opacity: 0; animation: fadeUp 0.8s 0.5s forwards; }
+  .page-hero-title span { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--terra-lt); }
+
+  /* BREADCRUMB */
+  .breadcrumb { padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+  .breadcrumb a, .breadcrumb span { font-size: 0.78rem; color: var(--muted); text-decoration: none; letter-spacing: 0.08em; }
+  .breadcrumb a:hover { color: var(--terra); }
+  .breadcrumb .sep { margin: 0 8px; }
+
+  /* FILTER TABS */
+  .filter-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 48px; }
+  .filter-tabs { display: flex; gap: 12px; flex-wrap: wrap; }
+  .filter-tab { padding: 10px 24px; border-radius: 30px; font-size: 0.82rem; letter-spacing: 0.1em; cursor: pointer; border: 1.5px solid var(--sand); background: white; color: var(--muted); transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+  .filter-tab:hover { border-color: var(--terra); color: var(--terra); }
+  .filter-tab.active { background: var(--terra); border-color: var(--terra); color: white; }
+
+  /* MENU SECTIONS */
+  .menu-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 96px; }
+  .menu-category { margin-bottom: 80px; }
+  .category-header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--sand); }
+  .category-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.88rem; color: var(--terra); letter-spacing: 0.2em; }
+  .category-title { font-family: 'Noto Serif JP', serif; font-weight: 300; font-size: 1.6rem; color: var(--mocha); }
+
+  /* CARD GRID */
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+
+  .menu-card { background: white; border-radius: 20px; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
+  .menu-card:hover { transform: translateY(-5px); box-shadow: 0 16px 36px rgba(42,36,32,0.1); }
+  .menu-card-img { aspect-ratio: 4/3; overflow: hidden; position: relative; }
+  .menu-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .menu-card:hover .menu-card-img img { transform: scale(1.06); }
+  .menu-card-badge { position: absolute; top: 12px; left: 12px; background: var(--terra); color: white; font-size: 0.7rem; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 20px; }
+  .menu-card-body { padding: 24px; }
+  .menu-card-name { font-family: 'Noto Serif JP', serif; font-size: 1.05rem; font-weight: 400; color: var(--mocha); margin-bottom: 8px; }
+  .menu-card-en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+  .menu-card-desc { font-size: 0.82rem; line-height: 1.85; color: var(--muted); margin-bottom: 18px; }
+  .menu-card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .menu-card-price { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.3rem; color: var(--terra); }
+  .menu-card-tag { font-size: 0.72rem; color: var(--muted); background: var(--cream); padding: 4px 10px; border-radius: 10px; }
+
+  /* LIST STYLE (drinks) */
+  .drinks-list { display: flex; flex-direction: column; gap: 0; }
+  .drink-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--sand); transition: background 0.2s; }
+  .drink-row:first-child { border-top: 1px solid var(--sand); }
+  .drink-info { flex: 1; }
+  .drink-name { font-family: 'Noto Serif JP', serif; font-size: 0.98rem; font-weight: 400; color: var(--mocha); margin-bottom: 4px; }
+  .drink-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .drink-price { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--terra); min-width: 80px; text-align: right; }
+
+  /* NOTE BAND */
+  .note-band { background: var(--terra-lt); border-radius: 16px; padding: 28px 32px; display: flex; align-items: flex-start; gap: 16px; margin-bottom: 80px; }
+  .note-band-icon { width: 32px; height: 32px; background: var(--terra); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .note-band p { font-size: 0.85rem; line-height: 1.9; color: var(--mocha); }
+  .note-band strong { font-weight: 500; }
+
+  /* CTA */
+  .cta-band { background: var(--mocha); border-radius: 24px; padding: 64px 48px; text-align: center; margin-bottom: 80px; position: relative; overflow: hidden; }
+  .cta-band::before { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; background: var(--terra); opacity: 0.1; right: -40px; bottom: -40px; }
+  .cta-band .cat-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.9rem; color: var(--terra-lt); letter-spacing: 0.22em; margin-bottom: 16px; }
+  .cta-band h2 { font-family: 'Noto Serif JP', serif; font-weight: 300; font-size: clamp(1.4rem, 3vw, 2rem); color: white; margin-bottom: 20px; }
+  .cta-band p { font-size: 0.88rem; color: rgba(255,255,255,0.55); margin-bottom: 32px; line-height: 2; }
+  .btn-primary { background: var(--terra); color: white; padding: 14px 36px; border-radius: 30px; font-size: 0.88rem; font-weight: 400; letter-spacing: 0.1em; text-decoration: none; min-height: 56px; display: inline-flex; align-items: center; transition: background 0.2s, transform 0.15s; }
+  .btn-primary:hover { background: var(--terra-dk); transform: translateY(-1px); }
+
+  /* FOOTER */
+  footer { background: #2A2420; padding: 48px 24px 32px; text-align: center; }
+  .footer-logo-img {
+    height: 66px;
+    width: auto;
+    display: block;
+    margin: 0 auto 48px;
+  }
+  .footer-nav { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 32px; list-style: none; }
+  .footer-nav a { font-size: 0.8rem; color: rgba(255,255,255,0.45); text-decoration: none; letter-spacing: 0.1em; transition: color 0.2s; }
+  .footer-nav a:hover { color: var(--terra-lt); }
+  .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.22); letter-spacing: 0.05em; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; z-index: 200; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .nav-links.open { display: flex; flex-direction: column; position: fixed; inset: 0; background: var(--cream); align-items: center; justify-content: center; gap: 32px; z-index: 150; padding-top: 80px; }
+    .nav-links.open a { font-size: 1.1rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .cta-band { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><img src="img/cafe_logo.png" alt="TARARIN Café" class="nav-logo-img"></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="cafe_service_page.html" class="active">MENU</a></li>
+    <li><a href="cafe_about_page.html">ABOUT</a></li>
+    <li><a href="index.html#gallery">GALLERY</a></li>
+    <li><a href="index.html#access">ACCESS</a></li>
+    <li><a href="cafe_contact_page.html" class="nav-reserve">ご予約</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="メニュー">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeMenu()"></div>
+<button class="drawer-close" id="drawerClose" onclick="closeMenu()" aria-label="閉じる">
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="var(--mocha)" stroke-width="1.8" stroke-linecap="round"><line x1="3" y1="3" x2="19" y2="19"/><line x1="19" y1="3" x2="3" y2="19"/></svg>
+</button>
+
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-deco"></div>
+  <div class="page-hero-content">
+    <p class="page-hero-label">Our Menu</p>
+    <h1 class="page-hero-title">食べるたびに、<br>また来たくなる。<br><span>TARARIN's Menu.</span></h1>
+  </div>
+</section>
+
+<div class="breadcrumb">
+  <a href="index.html">HOME</a>
+  <span class="sep">›</span>
+  <span>MENU</span>
+</div>
+
+<!-- FILTER -->
+<div class="filter-wrap">
+  <div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterMenu('all', this)">すべて</button>
+    <button class="filter-tab" onclick="filterMenu('pancake', this)">パンケーキ</button>
+    <button class="filter-tab" onclick="filterMenu('toast', this)">フレンチトースト</button>
+    <button class="filter-tab" onclick="filterMenu('waffle', this)">ワッフル</button>
+    <button class="filter-tab" onclick="filterMenu('drink', this)">ドリンク</button>
+  </div>
+</div>
+
+<div class="menu-wrap">
+
+  <div class="note-band fade-up">
+    <div class="note-band-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <p><strong>ご注文について：</strong>食物アレルギーをお持ちの方は、ご注文の際にスタッフへお知らせください。季節によってメニューが変わる場合がございます。価格はすべて税込み表示です。</p>
+  </div>
+
+  <!-- PANCAKE -->
+  <div class="menu-category fade-up" data-category="pancake">
+    <div class="category-header">
+      <span class="category-label">Pancake</span>
+      <h2 class="category-title">パンケーキ</h2>
+    </div>
+    <div class="cards-grid">
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/pancake.jpg" alt="スフレパンケーキ" loading="lazy">
+          <span class="menu-card-badge">人気 No.1</span>
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">ふわふわスフレパンケーキ</p>
+          <p class="menu-card-en">Soufflé Pancake</p>
+          <p class="menu-card-desc">口に入れた瞬間にとろける究極の食感。メープルバターと生クリームを添えて。オーダーから約15分お時間をいただきます。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,380</p>
+            <span class="menu-card-tag">グルテン含む</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/pancake_strawberry.jpg" alt="いちごパンケーキ" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">いちごとクリームのパンケーキ</p>
+          <p class="menu-card-en">Strawberry Cream Pancake</p>
+          <p class="menu-card-desc">旬のいちごをたっぷり乗せた季節限定の一皿。甘酸っぱいいちごと濃厚な生クリームが絶妙。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,480</p>
+            <span class="menu-card-tag">季節限定</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/pancake_butter.jpg" alt="バターパンケーキ" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">バター＆メープルパンケーキ</p>
+          <p class="menu-card-en">Butter & Maple Pancake</p>
+          <p class="menu-card-desc">シンプルイズベスト。ふわふわの生地にたっぷりのバターとメープルシロップだけ。パンケーキの本質を味わって。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,180</p>
+            <span class="menu-card-tag">定番</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRENCH TOAST -->
+  <div class="menu-category fade-up" data-category="toast">
+    <div class="category-header">
+      <span class="category-label">French Toast</span>
+      <h2 class="category-title">フレンチトースト</h2>
+    </div>
+    <div class="cards-grid">
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/french_toast.jpg" alt="フレンチトースト" loading="lazy">
+          <span class="menu-card-badge">人気</span>
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">とろとろフレンチトースト</p>
+          <p class="menu-card-en">Classic French Toast</p>
+          <p class="menu-card-desc">一晩かけてじっくり浸したブリオッシュを黄金色に焼き上げました。外はカリッ、中はとろり。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,280</p>
+            <span class="menu-card-tag">定番</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/french_toast_choco.jpg" alt="チョコフレンチトースト" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">チョコレートフレンチトースト</p>
+          <p class="menu-card-en">Chocolate French Toast</p>
+          <p class="menu-card-desc">ビターチョコレートソースとバナナの組み合わせ。バニラアイスを添えて温冷のコントラストを楽しんで。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,380</p>
+            <span class="menu-card-tag">人気</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/french_toast_honey.jpg" alt="サボイフレンチトースト" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">はちみつレモンフレンチトースト</p>
+          <p class="menu-card-en">Honey Lemon French Toast</p>
+          <p class="menu-card-desc">爽やかなレモンカードとはちみつの甘さが絶妙。さっぱり食べたい日にぴったりの一品。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,280</p>
+            <span class="menu-card-tag">おすすめ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAFFLE -->
+  <div class="menu-category fade-up" data-category="waffle">
+    <div class="category-header">
+      <span class="category-label">Waffle</span>
+      <h2 class="category-title">ワッフル</h2>
+    </div>
+    <div class="cards-grid">
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/waffle.jpg" alt="ベルジャンワッフル" loading="lazy">
+          <span class="menu-card-badge">人気</span>
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">ベルジャンワッフル</p>
+          <p class="menu-card-en">Belgian Waffle</p>
+          <p class="menu-card-desc">外はサクッ、中はもちもち。季節のフルーツとホイップクリームをたっぷりと。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,180</p>
+            <span class="menu-card-tag">定番</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/waffle_caramel.jpg" alt="キャラメルワッフル" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">キャラメルナッツワッフル</p>
+          <p class="menu-card-en">Caramel Nut Waffle</p>
+          <p class="menu-card-desc">香ばしいキャラメルソースと砕いたナッツをたっぷり。バニラアイスとの組み合わせが最高。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,280</p>
+            <span class="menu-card-tag">おすすめ</span>
+          </div>
+        </div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-card-img">
+          <img src="img/waffle_matcha.jpg" alt="抹茶ワッフル" loading="lazy">
+        </div>
+        <div class="menu-card-body">
+          <p class="menu-card-name">抹茶あずきワッフル</p>
+          <p class="menu-card-en">Matcha Azuki Waffle</p>
+          <p class="menu-card-desc">宇治抹茶を生地に練り込んだ和風ワッフル。粒あんとホイップクリームを添えた、TARARINオリジナル。</p>
+          <div class="menu-card-footer">
+            <p class="menu-card-price">¥ 1,280</p>
+            <span class="menu-card-tag">オリジナル</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRINKS -->
+  <div class="menu-category fade-up" data-category="drink">
+    <div class="category-header">
+      <span class="category-label">Drinks</span>
+      <h2 class="category-title">ドリンク</h2>
+    </div>
+    <div class="drinks-list">
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">TARARINブレンドコーヒー</p>
+          <p class="drink-desc">エチオピア＆グアテマラのオリジナルブレンド。フルーティーな香りとコクが調和。</p>
+        </div>
+        <p class="drink-price">¥ 580</p>
+      </div>
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">カフェラテ</p>
+          <p class="drink-desc">エスプレッソとスチームミルクのやさしい一杯。アイスも可。</p>
+        </div>
+        <p class="drink-price">¥ 620</p>
+      </div>
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">カプチーノ</p>
+          <p class="drink-desc">きめ細やかなフォームミルクとエスプレッソの黄金比。</p>
+        </div>
+        <p class="drink-price">¥ 630</p>
+      </div>
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">抹茶ラテ</p>
+          <p class="drink-desc">宇治抹茶を使用した濃厚な抹茶ラテ。ホット・アイス選べます。</p>
+        </div>
+        <p class="drink-price">¥ 650</p>
+      </div>
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">季節のフルーツティー</p>
+          <p class="drink-desc">旬のフルーツを使ったフレッシュハーブティー。季節によって変わります。</p>
+        </div>
+        <p class="drink-price">¥ 680</p>
+      </div>
+      <div class="drink-row">
+        <div class="drink-info">
+          <p class="drink-name">オレンジジュース（フレッシュ）</p>
+          <p class="drink-desc">注文ごとにその場で絞るフレッシュオレンジジュース。</p>
+        </div>
+        <p class="drink-price">¥ 620</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-band fade-up">
+    <p class="cat-label">Reservation</p>
+    <h2>週末は混み合います。<br>事前のご予約がおすすめ。</h2>
+    <p>お席のご予約はLINEまたはお問い合わせフォームから。<br>グループでのご来店も歓迎です。</p>
+    <a href="cafe_contact_page.html" class="btn-primary">来店予約・お問い合わせ</a>
+  </div>
+
+</div>
+
+<footer>
+  <a href="index.html"><img src="img/cafe_logo.png" alt="TARARIN Café" class="footer-logo-img"></a>
+  <ul class="footer-nav">
+    <li><a href="cafe_service_page.html">MENU</a></li>
+    <li><a href="cafe_about_page.html">ABOUT</a></li>
+    <li><a href="index.html#access">ACCESS</a></li>
+    <li><a href="cafe_contact_page.html">CONTACT</a></li>
+    
+  </ul>
+  <p class="footer-copy">© 2025 TARARIN Café. All rights reserved.</p>
+</footer>
+
+<script>
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  function toggleMenu() {
+    var nav = document.getElementById('navLinks');
+    var overlay = document.getElementById('drawerOverlay');
+    var closeBtn = document.getElementById('drawerClose');
+    nav.classList.add('open');
+    overlay.classList.add('open');
+    closeBtn.classList.add('open');
+    setTimeout(function() { nav.classList.add('visible'); }, 10);
+  }
+
+  function closeMenu() {
+    var nav = document.getElementById('navLinks');
+    var overlay = document.getElementById('drawerOverlay');
+    var closeBtn = document.getElementById('drawerClose');
+    nav.classList.remove('visible');
+    overlay.classList.remove('open');
+    closeBtn.classList.remove('open');
+    setTimeout(function() { nav.classList.remove('open'); }, 300);
+  }
+
+  document.querySelectorAll('#navLinks a').forEach(function(link) {
+    link.addEventListener('click', closeMenu);
+  });
+
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) { closeMenu(); }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
